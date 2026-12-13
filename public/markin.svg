@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-24 -24 48 48" fill="#006b94">
+  <style>@media (prefers-color-scheme:dark) { svg { fill:#8adafa } }</style>
+  <rect x="-5" y="-21" width="10" height="14" transform="rotate(0)"/>
+  <rect x="-5" y="-21" width="10" height="14" transform="rotate(72)"/>
+  <rect x="-5" y="-21" width="10" height="14" transform="rotate(144)"/>
+  <rect x="-5" y="-21" width="10" height="14" transform="rotate(216)"/>
+  <rect x="-5" y="-21" width="10" height="14" transform="rotate(288)"/>
+</svg>

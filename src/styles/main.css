@@ -3001,3 +3001,76 @@ html[data-skin="terminal"]:lang(en) #home .hero-name-modern {
 
 
 
+
+/* Ink on paper — modern portfolio */
+:root[data-skin="glass"] {
+  --marble: #f2f1e9;
+  --pigment: #229ed0;
+  --construct-text: #082637;
+  --construct-muted: #405867;
+  --klein: #006b94;
+  --klein-bright: var(--klein);
+  --construct-gold: var(--klein);
+  --construct-gold-strong: var(--klein);
+  --apple-card: #deebeb;
+  --editorial-display: var(--modern-display);
+}
+:root.dark[data-skin="glass"] {
+  --marble: #081c29;
+  --pigment: #14618c;
+  --klein: #8adafa;
+  --construct-text: #f2f1e9;
+  --construct-muted: #b7cbda;
+  --apple-card: #112f42;
+}
+html:root[data-skin="glass"] .site-shell { background: var(--marble); }
+html[data-skin="glass"] .site-shell::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  background: url("../assets/pulp.webp") repeat;
+  opacity: .095;
+}
+html:root[data-skin="glass"] .site-content {
+  max-width: none;
+  background: none;
+  border: none;
+  box-shadow: none;
+  padding: 0;
+}
+[data-skin="glass"] .site-content > :not(.cover) { max-width: min(92vw, 72rem); }
+[data-skin="glass"] .site-content > #about { margin-top: 6rem; max-width: min(92vw, 58rem); }
+html[data-skin="glass"] .site-content .section-heading-construct {
+  font: 500 clamp(2rem, 5vw, 4rem)/1.14 var(--modern-display);
+  letter-spacing: -.055em;
+  text-transform: none;
+  color: var(--klein);
+  background: none;
+}
+html[data-skin="glass"] .utility-panel-construct {
+  flex-direction: row;
+  right: 4vw;
+  bottom: clamp(1rem, 4vh, 3rem);
+  border-radius: 2rem;
+  background: color-mix(in srgb, var(--marble) 88%, transparent);
+  box-shadow: none;
+  border: 1px solid var(--construct-line);
+}
+
+@media (max-width: 900px) {
+  [data-skin="glass"] .site-content > :is(#about, #projects, #blog, #skills, .experience-section)::before {
+    position: static;
+    display: block;
+    text-align: center;
+    margin-bottom: .8rem;
+  }
+  html[data-skin="glass"] .utility-panel-construct {
+    position: absolute;
+    top: calc(100svh - 4.5rem);
+    bottom: auto;
+  }
+}
+@media (min-width: 761px) and (max-width: 900px) {
+  html[data-skin="glass"] .utility-panel-construct { top: calc(100svh - 5.25rem); }
+}

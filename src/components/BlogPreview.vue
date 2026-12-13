@@ -2,14 +2,15 @@
   <section
     id="blog"
     ref="sectionRef"
-    class="motion-surface mb-28 w-full max-w-[58rem] scroll-mt-28"
-    :class="{ 'is-visible': isVisible }"
+    class="mb-28 w-full max-w-[58rem] scroll-mt-28"
+    :class="{ 'motion-surface': skin !== 'glass', 'is-visible': isVisible }"
   >
     <SectionHeading>
       {{ locale === "zh" ? headerLanguageMap.Blog : "Blog" }}
     </SectionHeading>
 
-    <div class="construct-panel overflow-hidden rounded-xl">
+    <BlogScroll v-if="skin === 'glass'" />
+    <div v-else class="construct-panel overflow-hidden rounded-xl">
       <!-- Header: title + account stats + open-blog button -->
       <div
         class="flex flex-col gap-4 border-b border-[var(--construct-line)] px-5 py-5 sm:flex-row sm:items-center sm:justify-between"
@@ -153,7 +154,7 @@
 </template>
 
 <script setup>
-import { computed, ref } from "vue"
+import { computed, inject, ref } from "vue"
 import { useI18n } from "vue-i18n"
 import {
   ChevronDown,
@@ -170,6 +171,7 @@ import { headerLanguageMap } from "@/data/portfolio"
 import blogData from "@/data/blog.json"
 import { useObservedSection } from "@/composables/useInView"
 import { useMagnetic } from "@/composables/useMagnetic"
+import BlogScroll from "./BlogScroll.vue"
 import SectionHeading from "./SectionHeading.vue"
 
 const props = defineProps({
@@ -179,6 +181,7 @@ const props = defineProps({
   },
 })
 
+const skin = inject("skin")
 const { locale } = useI18n()
 
 const profileUrl = blogData.profileUrl

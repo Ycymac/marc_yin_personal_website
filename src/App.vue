@@ -1,10 +1,6 @@
 <template>
   <div class="site-shell relative min-h-screen overflow-x-hidden font-sans text-slate-950 antialiased dark:text-white">
-    <div class="ambient-background" aria-hidden="true">
-      <div
-        class="ambient-background__wallpaper"
-        :class="{ 'is-visible': wallpaperVisible }"
-      />
+    <div v-if="skin !== 'glass'" class="ambient-background" aria-hidden="true">
       <div class="ambient-background__veil" />
       <div class="ambient-background__mesh" />
       <div class="ambient-background__grid" />
@@ -17,15 +13,14 @@
       @navigate="handleNavigate"
     />
 
-    <HelloIntro v-if="skin !== 'terminal'" @complete="wallpaperVisible = true" />
-
     <!-- Terminal mode: interactive command-line shell -->
     <TerminalShell v-if="skin === 'terminal'" />
 
     <!-- Normal mode: scrollable single-page layout -->
     <main v-else class="site-content relative z-10 mx-auto flex w-full max-w-[76rem] flex-col items-center justify-center overflow-x-hidden px-4">
-      <Intro :on-visible="handleSectionVisible" />
-      <SectionDivider />
+      <PrintCover v-if="skin === 'glass'" :on-visible="handleSectionVisible" />
+      <Intro v-else :on-visible="handleSectionVisible" />
+      <SectionDivider v-if="skin !== 'glass'" />
       <About :on-visible="handleSectionVisible" />
       <Projects :on-visible="handleSectionVisible" />
       <BlogPreview :on-visible="handleSectionVisible" />
@@ -56,7 +51,7 @@ import BlogPreview from "@/components/BlogPreview.vue"
 import Skills from "@/components/Skills.vue"
 import Experience from "@/components/Experience.vue"
 import Footer from "@/components/Footer.vue"
-import HelloIntro from "@/components/HelloIntro.vue"
+import PrintCover from "@/components/PrintCover.vue"
 import TerminalShell from "@/components/TerminalShell.vue"
 import WidgetWrapper from "@/components/WidgetWrapper.vue"
 import ThemeSwitch from "@/components/ThemeSwitch.vue"
@@ -65,9 +60,8 @@ import LanguageSwitch from "@/components/LanguageSwitch.vue"
 
 const activeSection = ref("Home")
 const timeOfLastClick = ref(0)
-const theme = ref("dark")
+const theme = ref("light")
 const skin = ref("glass")
-const wallpaperVisible = ref(false)
 const { locale } = useI18n()
 
 // Expose the active skin so sections can branch their layout (modern vs literary).
@@ -109,7 +103,6 @@ function toggleTheme() {
 
 function applySkin(nextSkin) {
   skin.value = nextSkin
-  if (nextSkin !== "glass") wallpaperVisible.value = false
   document.documentElement.setAttribute("data-skin", nextSkin)
   window.localStorage.setItem("skin", nextSkin)
 }
@@ -136,7 +129,7 @@ onMounted(() => {
     document.body.classList.add("is-win")
   }
   const savedTheme = window.localStorage.getItem("theme")
-  applyTheme(savedTheme || "dark")
+  applyTheme(savedTheme || "light")
   const savedSkin = window.localStorage.getItem("skin")
   applySkin(savedSkin || "glass")
   setDocumentLocale(locale.value)

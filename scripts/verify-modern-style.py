@@ -1,8 +1,9 @@
+import os
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 
 
-OUT = Path(r"C:\Users\32539\.codex\visualizations\2026\07\11\019f5110-3d7d-79e1-a5d1-124113ae55a5")
+OUT = Path(os.getenv("PREVIEW_DIR", "dist/style-check"))
 OUT.mkdir(parents=True, exist_ok=True)
 
 
@@ -12,24 +13,15 @@ with sync_playwright() as p:
     errors = []
     page.on("console", lambda msg: errors.append(msg.text) if msg.type == "error" else None)
 
-    page.goto("http://127.0.0.1:5173", wait_until="networkidle")
-    page.wait_for_timeout(1200)
-    dark_hello_colors = page.locator(".hello-stage__art stop").evaluate_all(
-        "nodes => [...new Set(nodes.map(node => getComputedStyle(node).stopColor))]"
-    )
-    page.screenshot(path=str(OUT / "hello-dark-animation.png"), full_page=False)
-    vcr_loaded = page.evaluate("document.fonts.check(`16px 'VCR OSD Mono'`)")
-    page.wait_for_timeout(6000)
-    dark_ready = page.locator(".ambient-background__wallpaper.is-visible").count() == 1
-    dark_wallpaper_filter = page.locator(".ambient-background__wallpaper").evaluate(
-        "node => getComputedStyle(node).filter"
-    )
+    page.goto(os.getenv("SITE_URL", "http://127.0.0.1:5173"), wait_until="networkidle")
+    assert page.locator("#home h1").is_visible()
+    assert page.locator("#home nav a").count() == 5
+    assert page.evaluate("localStorage.theme") == "light"
+    page.locator(".utility-panel-construct button").first.click()
+    page.wait_for_timeout(1300)
+    assert page.locator("html.dark").count() == 1
+    assert "impression" in page.locator(".ink").evaluate("node => getComputedStyle(node).maskImage")
     dark_accent = page.evaluate("getComputedStyle(document.documentElement).getPropertyValue('--klein').trim()")
-    flowers = page.locator(".rose-decoration").count()
-    page.screenshot(path=str(OUT / "modern-dark-hello.png"), full_page=False)
-
-    page.evaluate("scrollTo(0, innerHeight)")
-    page.wait_for_timeout(900)
     page.screenshot(path=str(OUT / "modern-dark-home.png"), full_page=False)
     page.locator("#projects").scroll_into_view_if_needed()
     page.wait_for_timeout(1400)
@@ -47,19 +39,7 @@ with sync_playwright() as p:
     page.reload(wait_until="networkidle")
     page.evaluate("scrollTo(0, 0)")
     page.wait_for_timeout(1200)
-    light_hello_colors = page.locator(".hello-stage__art stop").evaluate_all(
-        "nodes => [...new Set(nodes.map(node => getComputedStyle(node).stopColor))]"
-    )
-    page.screenshot(path=str(OUT / "hello-light-animation.png"), full_page=False)
-    page.wait_for_timeout(6000)
-    light_ready = page.locator(".ambient-background__wallpaper.is-visible").count() == 1
-    light_wallpaper_filter = page.locator(".ambient-background__wallpaper").evaluate(
-        "node => getComputedStyle(node).filter"
-    )
-    page.screenshot(path=str(OUT / "modern-light-wallpaper.png"), full_page=False)
     light_accent = page.evaluate("getComputedStyle(document.documentElement).getPropertyValue('--klein').trim()")
-    page.evaluate("scrollTo(0, innerHeight)")
-    page.wait_for_timeout(900)
     page.screenshot(path=str(OUT / "modern-light-home.png"), full_page=False)
     page.locator("#about").scroll_into_view_if_needed()
     page.wait_for_timeout(900)
@@ -100,6 +80,7 @@ with sync_playwright() as p:
     page.screenshot(path=str(OUT / "literary-light-projects.png"), full_page=False)
 
     page.evaluate("localStorage.setItem('skin', 'glass')")
+    page.reload(wait_until="networkidle")
     page.locator("#blog").scroll_into_view_if_needed()
     page.wait_for_timeout(900)
     page.screenshot(path=str(OUT / "modern-light-blog.png"), full_page=False)
@@ -108,14 +89,15 @@ with sync_playwright() as p:
     )
     assert timeline_heading_gap < 100, f"Timeline heading gap regressed: {timeline_heading_gap}px"
 
+    page.set_viewport_size({"width": 390, "height": 844})
+    page.wait_for_timeout(750)
+    page.evaluate("window.scrollTo({top: 0, behavior: 'instant'})")
+    page.locator(".utility-panel-construct button").last.click()
+    page.wait_for_timeout(500)
+    assert page.locator("html").get_attribute("lang") == "zh"
+    assert page.evaluate("window.scrollY") == 0
+    page.screenshot(path=str(OUT / "mobile-zh.png"))
     print({
-        "dark_wallpaper_ready": dark_ready,
-        "light_wallpaper_ready": light_ready,
-        "dark_wallpaper_filter": dark_wallpaper_filter,
-        "light_wallpaper_filter": light_wallpaper_filter,
-        "dark_hello_colors": dark_hello_colors,
-        "light_hello_colors": light_hello_colors,
-        "vcr_loaded": vcr_loaded,
         "about_columns": about_columns,
         "metric_colors": metric_colors,
         "modern_preview": modern_preview,
@@ -123,7 +105,6 @@ with sync_playwright() as p:
         "dark_accent": dark_accent,
         "dark_preview": dark_preview,
         "light_accent": light_accent,
-        "flower_nodes": flowers,
         "timeline_heading_gap": timeline_heading_gap,
         "console_errors": errors,
     })
